@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecoescape | Luxury Sustainable Travel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Style Khusus Tombol Mute - Tidak mengganggu Layout */
+.eco-music-ctrl {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    z-index: 9999;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 12px 20px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+.eco-music-ctrl:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.music-wave {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 15px;
+}
+
+.bar {
+    width: 3px;
+    background: var(--primary);
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+/* Animasi bar saat suara menyala */
+.playing .bar {
+    animation: bounce 0.8s ease-in-out infinite alternate;
+}
+
+.playing .bar:nth-child(2) { animation-delay: 0.2s; }
+.playing .bar:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+    from { height: 3px; }
+    to { height: 15px; }
+}
+
+.song-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+        :root {
+            --primary: #1a7a3a;
+            --dark: #0d4d1e;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-heavy: rgba(255, 255, 255, 0.9);
+            --shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh; overflow: hidden; color: #2c3e50;
+        }
+
+        /* --- NAVIGATION BAR --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; width: 100%; position: fixed; top: 0; z-index: 1000;
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-box input {
+            padding: 10px 25px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.4);
+            width: 250px; background: var(--glass); outline: none; transition: 0.4s ease;
+        }
+        .search-box input:focus { width: 350px; background: white; box-shadow: var(--shadow); }
+
+        nav { display: flex; gap: 8px; background: var(--glass); padding: 5px; border-radius: 40px; }
+        nav button {
+            background: none; border: none; cursor: pointer; font-size: 13px;
+            padding: 10px 22px; border-radius: 30px; transition: 0.3s; font-weight: 500;
+        }
+        nav button.active, nav button:hover { background: var(--primary); color: white; }
+
+        /* --- PAGE LAYOUT --- */
+        .page {
+            display: none; height: 100vh; width: 100%;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding-top: 100px; /* Menghindari tertutup navbar */
+            animation: fadeIn 0.6s ease;
+        }
+        .page.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- TITLES --- */
+        .welcome-title { font-size: clamp(3rem, 10vw, 6rem); font-weight: 800; color: var(--dark); line-height: 0.9; text-align: center; }
+        .welcome-title span { color: white; -webkit-text-stroke: 1.5px var(--dark); }
+
+        /* --- DESTINATION CARDS --- */
+        #resultsArea {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px; width: 90%; max-width: 1200px; padding: 20px; overflow-y: auto; height: 75vh;
+        }
+        .dest-card {
+            background: var(--glass-heavy); border-radius: 25px; overflow: hidden;
+            box-shadow: var(--shadow); transition: 0.4s; cursor: pointer; border: 1px solid white;
+        }
+        .dest-card:hover { transform: translateY(-10px); background: white; }
+        .dest-img { width: 100%; height: 180px; object-fit: cover; }
+        .dest-info { padding: 20px; }
+
+        /* --- BOOKING & TICKET UI --- */
+        .glass-card { background: var(--glass-heavy); padding: 40px; border-radius: 30px; box-shadow: var(--shadow); backdrop-filter: blur(20px); }
+        .booking-card { width: 550px; text-align: center; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+        input, select { padding: 12px; border-radius: 12px; border: 1px solid #ddd; outline: none; }
+        .full { grid-column: span 2; }
+        .btn-action { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 15px; cursor: pointer; font-weight: 600; width: 100%; transition: 0.3s; }
+        .btn-action:hover { background: var(--dark); transform: scale(1.02); }
+
+        .ticket {
+            background: white; width: 450px; border-radius: 25px; overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4); animation: pop 0.5s ease;
+        }
+        .ticket-top { background: var(--primary); color: white; padding: 30px; text-align: center; }
+        .ticket-bottom { padding: 30px; border-top: 3px dashed #eee; position: relative; }
+        .ticket-bottom::before, .ticket-bottom::after {
+            content: ''; position: absolute; top: -15px; width: 30px; height: 30px; background: #9dbb9d; border-radius: 50%;
+        }
+        .ticket-bottom::before { left: -15px; } .ticket-bottom::after { right: -15px; }
+        @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* --- ECOMATCH AI WINDOW --- */
+        .ai-window { width: 950px; height: 600px; display: flex; border-radius: 30px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid white; }
+        .ai-sidebar { width: 30%; background: rgba(255,255,255,0.3); padding: 30px; border-right: 1px solid rgba(0,0,0,0.05); }
+        .ai-main { flex: 1; display: flex; flex-direction: column; padding: 30px; background: rgba(255,255,255,0.4); }
+        .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .bubble { padding: 12px 18px; border-radius: 20px; font-size: 14px; max-width: 85%; line-height: 1.5; }
+        .bubble.ai { background: white; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .bubble.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .typing { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 5px; display: none; }
+        .suggestion-tag { font-size: 12px; background: white; padding: 8px 12px; border-radius: 15px; margin-top: 10px; cursor: pointer; display: inline-block; transition: 0.3s; }
+        .suggestion-tag:hover { background: var(--primary); color: white; }
+
+        /* --- MODAL --- */
+        .modal { display: none; position: fixed; z-index: 2000; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); justify-content: center; align-items: center; }
+        .modal-box { background: white; width: 850px; border-radius: 30px; display: flex; overflow: hidden; }
+    </style>
+</head>
+<body>
+       <audio id="bgMusic" loop autoplay muted>
+    <source src="girl.mp3" type="audio/mpeg">
+</audio>
+
+<div class="eco-music-ctrl" id="musicBtn" onclick="toggleEcoMusic()">
+    <div class="music-wave" id="waveContainer">
+        <div class="bar"></div>
+        <div class="bar" style="height: 10px;"></div>
+        <div class="bar"></div>
+    </div>
+    <span class="song-text" id="statusText">Internet Girl - Muted</span>
+</div>
+
+    <header>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari: Bali, Bromo, Ijen..." onkeyup="handleSearch(event)">
+        </div>
+        <nav id="navBar">
+            <button onclick="showPage('welcome')">Home</button>
+            <button onclick="showPage('about')">About</button>
+            <button onclick="showPage('destinasi')">Destinasi</button>
+            <button onclick="showPage('booking')" class="active">Booking</button>
+            <button onclick="showPage('ecomatch')">EcoMatch AI</button>
+        </nav>
+    </header>
+
+    <section id="welcome" class="page">
+        <h1 class="welcome-title">ECO<span>ESCAPE</span></h1>
+        <p style="letter-spacing: 12px; color: white; font-weight: 300; margin-top: 10px;">WONDERFUL INDONESIA</p>
+    </section>
+
+    <section id="about" class="page">
+        <div class="glass-card" style="max-width: 700px; text-align: center;">
+            <h2 style="color: var(--primary); margin-bottom: 20px;">Filosofi Ecoescape</h2>
+            <p style="line-height: 1.8;">Kami percaya petualangan terbaik adalah yang memberikan dampak positif. Ecoescape menghubungkan Anda dengan destinasi murni di Indonesia melalui praktik pariwisata berkelanjutan.</p>
+        </div>
+    </section>
+
+    <section id="destinasi" class="page">
+        <h2 id="searchTitle" style="color: var(--dark); font-weight: 800; margin-bottom: 20px;">Eksplorasi Destinasi</h2>
+        <div id="resultsArea"></div>
+    </section>
+
+    <section id="booking" class="page active">
+        <div class="glass-card booking-card" id="formArea">
+            <h2 style="color: var(--primary);">Form Pemesanan</h2>
+            <p id="targetDest" style="font-size: 13px; color: #666; margin-bottom: 20px;">Silakan pilih destinasi di menu Destinasi</p>
+            <form class="form-grid">
+                <input type="text" id="bName" placeholder="Nama Lengkap" class="full">
+                <input type="date" id="bDate" class="full">
+                <input type="number" id="bPax" placeholder="Jumlah Orang">
+                <select id="bPack">
+                    <option>Standard Eco-Trip</option>
+                    <option>Premium Adventure</option>
+                </select>
+                <button type="button" class="btn-action full" onclick="processBooking()">Konfirmasi Pesanan</button>
+            </form>
+        </div>
+
+        <div id="successTicket" style="display:none; flex-direction: column; align-items: center;">
+            <div class="ticket">
+                <div class="ticket-top">
+                    <h2 style="letter-spacing: 3px;">VERIFIED TICKET</h2>
+                    <p style="font-size: 11px; opacity: 0.8;">Order ID: #ECO-2026-8892</p>
+                </div>
+                <div class="ticket-bottom">
+                    <h3 id="resDest" style="color: var(--primary);">Nusa Penida</h3>
+                    <p id="resName" style="margin: 10px 0; font-weight: 600;">-</p>
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #666;">
+                        <span>Tanggal: <b id="resDate">-</b></span>
+                        <span>Pax: <b id="resPax">-</b></span>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=EcoescapeVerified" style="width: 100px;">
+                        <p style="font-size: 9px; color: var(--primary); margin-top: 8px;">Tunjukkan QR ini di gerbang masuk</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-action" style="margin-top: 25px; width: 220px; background: white; color: var(--primary);" onclick="location.reload()">Kembali Beranda</button>
+        </div>
+    </section>
+
+    <section id="ecomatch" class="page">
+        <div class="ai-window glass-card">
+            <div class="ai-sidebar">
+                <h3 style="color: var(--dark)">EcoMatch AI</h3>
+                <p style="font-size: 11px; margin-top: 10px; opacity: 0.7;">Asisten cerdas untuk wisata ramah lingkungan.</p>
+                <div style="margin-top: 30px;">
+                    <p style="font-size: 12px; font-weight: 600;">SUGESTI:</p>
+                    <div class="suggestion-tag" onclick="quickChat('Wisata gunung di Jawa')">⛰️ Gunung Jawa</div>
+                    <div class="suggestion-tag" onclick="quickChat('Pantai di Bali yang tenang')">🏖️ Pantai Bali</div>
+                    <div class="suggestion-tag" onclick="quickChat('Wisata budaya unik')">🗿 Budaya NTT</div>
+                </div>
+            </div>
+            <div class="ai-main">
+                <div class="chat-box" id="chatBox">
+                    <div class="bubble ai">Halo! Saya EcoMatch AI. Sebutkan minat wisatamu (Contoh: "Saya mau ke pantai") dan saya akan mencarikan lokasi yang paling pas!</div>
+                </div>
+                <div id="typing" class="typing">EcoMatch sedang menganalisa...</div>
+                <div style="display:flex; gap:10px; margin-top:15px">
+                    <input type="text" id="chatInput" placeholder="Ketik pesan..." style="flex:1" onkeypress="if(event.key==='Enter') sendChat()">
+                    <button class="btn-action" style="width: auto; padding: 0 25px;" onclick="sendChat()">Kirim</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal" class="modal">
+        <div class="modal-box">
+            <img id="mImg" src="" style="width: 50%; object-fit: cover;">
+            <div style="padding: 40px; width: 50%; position: relative;">
+                <span style="position:absolute; top:20px; right:25px; cursor:pointer; font-size:24px" onclick="closeModal()">×</span>
+                <h2 id="mTitle" style="color: var(--primary); margin-bottom: 15px;"></h2>
+                <p id="mDesc" style="font-size: 14px; line-height: 1.8; color: #555;"></p>
+                <div style="margin: 25px 0; padding: 15px; background: #f4f9f4; border-radius: 12px; font-size: 13px;">
+                    <b>Eco-Highlight:</b> Destinasi ini menerapkan pembatasan pengunjung harian untuk menjaga ekosistem.
+                </div>
+                <button class="btn-action" onclick="goToBooking()">Pilih & Pesan Tiket</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+           
+        const destinations = [
+            { name: "Gunung Bromo", loc: "Probolinggo, Jatim", desc: "Nikmati sunrise spektakuler di atas lautan pasir vulkanik yang luas dan kawah yang ikonik.", img: "bromo.jpg" },
+            { name: "Nusa Penida", loc: "Bali", desc: "Nusa Penida adalah pulau eksotis di Bali dengan tebing megah dan laut biru jernih. Destinasi ini terkenal akan panorama alamnya yang indah dan masih alami.", img: "nusa.jpg" },
+            { name: "Labuan Bajo", loc: "Flores, NTT", desc: "Gerbang utama menuju Pulau Komodo. Keindahan gugusan pulau dan lautnya adalah yang terbaik di dunia.", img: "labuan.jpg" },
+            { name: "Kawah Ijen", loc: "Banyuwangi", desc: "Fenomena Blue Fire yang langka dan kawah belerang berwarna toska yang memukau mata setiap pendaki.", img: "ijen.png" },
+            { name: "Raja Ampat", loc: "Papua Barat", desc: "Jantung segitiga terumbu karang dunia. Surga sejati bagi para pecinta snorkeling dan diving.", img: "raja.jpg" },
+            { name: "Wae Rebo", loc: "Flores, NTT", desc: "Desa adat di atas awan yang tersembunyi. Tinggal di rumah tradisional Niang bersama warga lokal.", img: "pp.jpg" }
+        ];
+
+        let selected = "";
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('#navBar button').forEach(b => {
+                b.classList.remove('active');
+                if(b.innerText.toLowerCase().includes(id.substring(0,3))) b.classList.add('active');
+            });
+        }
+
+        function renderDest(items) {
+            const area = document.getElementById('resultsArea');
+            area.innerHTML = "";
+            items.forEach((d, i) => {
+                area.innerHTML += `
+                    <div class="dest-card" onclick="openModal(${i})">
+                        <img src="${d.img}" class="dest-img">
+                        <div class="dest-info">
+                            <h4 style="color:var(--primary)">${d.name}</h4>
+                            <p style="font-size:11px; color:#777">${d.loc}</p>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function handleSearch(e) {
+            let q = e.target.value.toLowerCase();
+            let filtered = destinations.filter(d => d.name.toLowerCase().includes(q) || d.loc.toLowerCase().includes(q));
+            renderDest(filtered);
+            if(q.length > 0) {
+                showPage('destinasi');
+                document.getElementById('searchTitle').innerText = `Hasil pencarian: "${q}"`;
+            }
+        }
+
+        function openModal(i) {
+            let d = destinations[i];
+            selected = d.name;
+            document.getElementById('mTitle').innerText = d.name;
+            document.getElementById('mDesc').innerText = d.desc;
+            document.getElementById('mImg').src = d.img;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function goToBooking() {
+            document.getElementById('targetDest').innerText = "Destinasi: " + selected;
+            closeModal();
+            showPage('booking');
+        }
+
+        function processBooking() {
+            const name = document.getElementById('bName').value;
+            if(!name || !selected) return alert("Mohon lengkapi data dan pilih destinasi!");
+            
+            document.getElementById('resName').innerText = name;
+            document.getElementById('resDest').innerText = selected;
+            document.getElementById('resDate').innerText = document.getElementById('bDate').value;
+            document.getElementById('resPax').innerText = document.getElementById('bPax').value;
+
+            document.getElementById('formArea').style.display = 'none';
+            document.getElementById('successTicket').style.display = 'flex';
+        }
+
+        function sendChat() {
+            let inp = document.getElementById('chatInput');
+            let box = document.getElementById('chatBox');
+            let type = document.getElementById('typing');
+            if(!inp.value.trim()) return;
+            
+            box.innerHTML += `<div class="bubble user">${inp.value}</div>`;
+            let q = inp.value.toLowerCase();
+            inp.value = "";
+            box.scrollTop = box.scrollHeight;
+            
+            type.style.display = 'block';
+            setTimeout(() => {
+                type.style.display = 'none';
+                let res = "Saya sarankan <b>Wae Rebo</b> atau <b>Raja Ampat</b> untuk pengalaman alam yang murni. Ingin saya bantu pesankan?";
+                if(q.includes("gunung")) res = "Pecinta ketinggian? <b>Bromo</b> dan <b>Kawah Ijen</b> adalah favorit para petualang saat ini!";
+                if(q.includes("pantai") || q.includes("bali")) res = "Untuk pantai aesthetic, <b>Nusa Penida</b> adalah pilihan nomor satu di Bali!";
+                box.innerHTML += `<div class="bubble ai">${res}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 1200);
+        }
+
+        function quickChat(t) {
+            document.getElementById('chatInput').value = t;
+            sendChat();
+        }
+
+        renderDest(destinations);
+        
+    const audio = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    const statusText = document.getElementById('statusText');
+
+    function toggleEcoMusic() {
+        if (audio.muted) {
+            audio.muted = false;
+            // Jika audio belum terputar karena kebijakan browser, paksa play
+            audio.play().catch(e => console.log("Audio play blocked"));
+            
+            musicBtn.classList.add('playing');
+            statusText.innerText = "Internet Girl - Playing";
+            statusText.style.color = "#1a7a3a"; // Warna primary hijau
+        } else {
+            audio.muted = true;
+            musicBtn.classList.remove('playing');
+            statusText.innerText = "Internet Girl - Muted";
+            statusText.style.color = "#0d4d1e";
+        }
+    }
+
+    // Memastikan bar animasi tetap diam saat pertama kali load karena status muted
+    window.addEventListener('load', () => {
+        if (!audio.muted) {
+            musicBtn.classList.add('playing');
+        }
+    });
+    </script>
+</body>
+</html>
